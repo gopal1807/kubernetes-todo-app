@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Todo App</title>
+</head>
+
+<body>
+    <h1 style="text-align:center; color:#2c3e50;">Todo App</h1>
+    <form action="/add-todo" method="post" style="display:flex; justify-content:center; gap:10px; margin-bottom:20px;">
+        <label for="task" style="font-weight:bold;">Todo:</label>
+        <input type="text" id="task" name="task" required style="padding:5px; border-radius:4px; border:1px solid #ccc;">
+        <button type="submit" style="padding:5px 15px; border-radius:4px; background:#3498db; color:white; border:none; cursor:pointer;">Add</button>
+    </form>
+
+    <hr style="margin: 20px 0;">
+
+    <h2 style="text-align:center; color:#34495e;">Todos:</h2>
+    <ul id="todos" style="list-style:none; max-width:400px; margin:0 auto; padding:0; background:#fff; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.07); min-height:40px;"></ul>
+
+    <script>
+        function renderTodos(todos) {
+            const todoList = document.getElementById('todos');
+            todoList.innerHTML = '';
+            console.log('Fetched todos:', todos);
+            todos.forEach(todo => {
+                const li = document.createElement('li');
+                li.style.display = 'flex';
+                li.style.alignItems = 'center';
+                li.style.padding = '10px 8px';
+                li.style.background = '#fff';
+                li.style.borderBottom = '1px solid #eee';
+
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.checked = !!todo.isDone;
+                checkbox.style.marginRight = '10px';
+
+                const span = document.createElement('span');
+                // Show placeholder if task is missing or empty
+                span.textContent = (todo.task && todo.task.trim()) ? todo.task : '[No Task Text]';
+                span.style.flex = '1';
+                span.style.fontSize = '1.1em';
+                span.style.background = 'transparent';
+                span.style.color = todo.isDone ? '#888' : '#222';
+                span.style.textShadow = '0 1px 0 #fff, 0 0 2px #fff';
+                if (todo.isDone) {
+                    span.style.textDecoration = 'line-through';
+                } else {
+                    span.style.textDecoration = 'none';
+                }
+
+                checkbox.addEventListener('change', () => {
+                    span.style.textDecoration = checkbox.checked ? 'line-through' : 'none';
+                    span.style.color = checkbox.checked ? '#888' : '#222';
+                    span.style.textShadow = '0 1px 0 #fff, 0 0 2px #fff';
+
+                    fetch(`/todos/${todo._id}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ completed: checkbox.checked })
+                    })
+                    
+                        .then(updatedTodo => {
+                            console.log('Todo updated:', updatedTodo.status);
+                        })
+                        .catch(error => console.error('Error updating todo:', error));
+                });
+
+                li.appendChild(checkbox);
+                li.appendChild(span);
+                todoList.appendChild(li);
+            });
+        }
+
+        fetch('/todos')
+            .then(response => response.json())
+            .then(todos => {
+                renderTodos(todos);
+            })
+            .catch(error => console.error('Error fetching todos:', error));
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,70 @@
+const express = require('express');
+const mongoose = require('mongoose');
+const bodyParser = require('body-parser');
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+mongoose.connect('mongodb://localhost:27017/todoDB')
+  .then(() => console.log('Connected to MongoDB'))
+  .catch((err) => console.error(err));
+
+// Create a Mongoose model
+const Todo = mongoose.model('Todo', {
+    task: String,
+    isDone: { type: Boolean, default: false }
+});
+
+// Middleware
+app.use(bodyParser.urlencoded({ extended: true }));
+app.use(bodyParser.json());
+
+// Routes
+app.get('/', (req, res) => {
+    res.sendFile(__dirname + '/index.html');
+});
+app.put('/', (req, res) => {
+    res.sendFile(__dirname + '/index.html');
+});
+
+app.post('/add-todo', async (req, res) => {
+    const { task } = req.body;
+    try {
+        const newTodo = new Todo({ task: task });
+        await newTodo.save();
+        res.redirect('/');
+    } catch (error) {
+        res.status(500).send('Error adding todo');
+    }
+});
+
+app.put('/todos/:id', async (req, res) => {
+    const { id } = req.params;
+    const { completed } = req.body;
+    try {
+        await Todo.findByIdAndUpdate(id, { isDone: completed });
+        res.redirect('/');
+        return res.status(200).json({ message: 'Todo updated successfully' });
+    } catch (error) {
+        res.status(500).send('Error updating todo');
+    }
+});
+
+app.get('/todos', async (req, res) => {
+    try {
+        const todos = await Todo.find({});
+        res.json(todos);
+    } catch (error) {
+        res.status(500).send('Error fetching todos');
+    }
+});
+
+app.get('/exit', (req, res) => {
+    res.send('Server stopped');
+    process.exit(0); // This stops the server (not recommended)
+});
+
+// Start server
+app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
+});
