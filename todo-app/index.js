@@ -5,7 +5,10 @@ const bodyParser = require('body-parser');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-mongoose.connect('mongodb://localhost:27017/todoDB')
+const mongoHost = process.env.MONGO_HOST || 'localhost';
+const mongoPort = process.env.MONGO_PORT || '27017';
+
+mongoose.connect(`mongodb://${mongoHost}:${mongoPort}/todoDB`)
   .then(() => console.log('Connected to MongoDB'))
   .catch((err) => console.error(err));
 
