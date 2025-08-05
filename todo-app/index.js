@@ -7,8 +7,12 @@ const PORT = process.env.PORT || 3000;
 
 const mongoHost = process.env.MONGO_HOST || 'localhost';
 const mongoPort = process.env.MONGO_PORT || '27017';
+const username = process.env.ROOT_USERNAME || 'root';
+const password = process.env.ROOT_PASSWORD || 'example';
 
-mongoose.connect(`mongodb://${mongoHost}:${mongoPort}/todoDB`)
+// Connect to MongoDB
+
+mongoose.connect(`mongodb://${username}:${password}@${mongoHost}:${mongoPort}/todoDB`)
   .then(() => console.log('Connected to MongoDB'))
   .catch((err) => console.error(err));
 

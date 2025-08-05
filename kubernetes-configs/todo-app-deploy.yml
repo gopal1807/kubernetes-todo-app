@@ -3,7 +3,7 @@ kind: Deployment
 metadata:
   name: todo-app
 spec:
-  replicas: 2
+  replicas: 4
   selector:
     matchLabels:
       app: todo-app
@@ -26,7 +26,16 @@ spec:
               configMapKeyRef:
                 name: mongo-config
                 key: MONGO_PORT
-
+          - name: ROOT_USERNAME
+            valueFrom:
+              secretKeyRef:
+                name: mongodb-secret
+                key: mongo-root-username
+          - name: ROOT_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: mongodb-secret
+                key: mongo-root-password
 
 ---
 
