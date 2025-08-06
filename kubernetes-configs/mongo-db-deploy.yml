@@ -12,9 +12,23 @@ spec:
       labels:
         app: mongo-app
     spec:
+      securityContext:
+        fsGroup: 999  
+      initContainers:
+        - name: init-mongo
+          image: busybox
+          command: ["sh", "-c", "rm -f /data/db/mongod.lock"]
+          securityContext:
+            runAsUser: 0 
+          volumeMounts:
+            - name: mongo-vol
+              mountPath: /data/db
       containers:
         - name: mongo-app
           image: mongo:5.0
+          securityContext:
+            runAsUser: 999
+            runAsGroup: 999
           env:
             - name: MONGO_INITDB_ROOT_USERNAME
               valueFrom:
@@ -43,6 +57,7 @@ metadata:
 spec:
   selector:
     app: mongo-app
+  type: ClusterIP
   ports:
     - name: tcp
       port: 27017
