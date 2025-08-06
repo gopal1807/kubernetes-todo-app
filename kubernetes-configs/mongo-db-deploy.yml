@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: mongo-app
-          image: mongo:latest
+          image: mongo:5.0
           env:
             - name: MONGO_INITDB_ROOT_USERNAME
               valueFrom:

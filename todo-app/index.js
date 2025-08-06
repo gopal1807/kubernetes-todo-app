@@ -5,16 +5,26 @@ const bodyParser = require('body-parser');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-const mongoHost = process.env.MONGO_HOST || 'localhost';
+const mongoHost = process.env.MONGO_HOST || 'service-mongodb';
 const mongoPort = process.env.MONGO_PORT || '27017';
-const username = process.env.ROOT_USERNAME || 'root';
-const password = process.env.ROOT_PASSWORD || 'example';
+const username = process.env.ROOT_USERNAME || 'rootuser';
+const password = process.env.ROOT_PASSWORD || 'rootpassword';
 
 // Connect to MongoDB
+const mongoURI = `mongodb://${username}:${password}@${mongoHost}:${mongoPort}/todoDB?authSource=admin`;
 
-mongoose.connect(`mongodb://${username}:${password}@${mongoHost}:${mongoPort}/todoDB`)
-  .then(() => console.log('Connected to MongoDB'))
-  .catch((err) => console.error(err));
+mongoose.connection.on('connected', () => console.log('DB connected'));
+mongoose.connection.on('open', () => console.log('DB open'));
+mongoose.connection.on('disconnected', () => console.log('DB disconnected'));
+mongoose.connection.on('reconnected', () => console.log('DB reconnected'));
+mongoose.connection.on('disconnecting', () => console.log('DB disconnecting'));
+mongoose.connection.on('close', () => console.log('DB close'));
+console.log('🔍 Connecting to:', mongoURI);
+
+mongoose.connect(mongoURI)
+  .then(() => console.log('✅ Mongo connected successfully'))
+  .catch(err => console.error('❌ Mongo connection error:', err));
+
 
 // Create a Mongoose model
 const Todo = mongoose.model('Todo', {

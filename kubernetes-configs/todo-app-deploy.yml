@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
       - name: todo-app
-        image: gopalkrishanbairagi/todo-express-mongo:latest
+        image: gopalkrishanbairagi/todo-express-mongo:03
         env:
           - name: MONGO_HOST
             valueFrom:
